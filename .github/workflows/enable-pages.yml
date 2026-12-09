@@ -1,0 +1,28 @@
+name: 开启 Pages
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/enable-pages.yml'
+
+permissions:
+  contents: read
+  pages: write
+
+jobs:
+  enable:
+    runs-on: ubuntu-latest
+    steps:
+      - name: 尝试开启 Pages
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set +e
+          echo "--- try create pages ---"
+          gh api -X POST "repos/Jayce-Gao/huagan-app/pages" -f build_type=workflow
+          echo "exit=$?"
+          echo "--- current pages ---"
+          gh api "repos/Jayce-Gao/huagan-app/pages"
+          echo "exit=$?"
