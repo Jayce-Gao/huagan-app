@@ -1,0 +1,83 @@
+name: 构建下载页
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'site/**'
+      - '.github/workflows/build-site.yml'
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: 准备安装包
+        run: |
+          set -e
+          mkdir -p site/download
+          APK=site/download/huagan-app-v1.3.3.apk
+          if [ ! -s "$APK" ]; then
+            curl -fL --retry 3 --retry-delay 5 -o "$APK" "https://app.liuyingyong.cn/build/download/67a70760-f3c3-11f1-bb62-a7b51048260c"
+          fi
+          ls -l site/download
+          sha256sum "$APK"
+
+      - name: 从安装包提取图标
+        run: |
+          set -e
+          APK=site/download/huagan-app-v1.3.3.apk
+          P=$(unzip -Z1 "$APK" | grep -Ei '^res/.*/icon\.png$' | sort -r | head -1 || true)
+          if [ -z "$P" ]; then P=$(unzip -Z1 "$APK" | grep -Ei '^res/.*\.png$' | head -1); fi
+          echo "icon entry: $P"
+          TMP=$(mktemp -d)
+          unzip -o -j "$APK" "$P" -d "$TMP"
+          cp -f "$TMP/$(basename "$P")" site/icon.png
+          file site/icon.png
+
+      - name: 生成下载二维码
+        run: |
+          set -e
+          npm i qrcode@1.5.4 --no-audit --no-fund --silent
+          node -e "require('qrcode').toFile('site/qrcode.png','https://jayce-gao.github.io/huagan-app/',{width:360,margin:1,color:{dark:'#1f2933',light:'#ffffff'}}).then(()=>console.log('qr ok'))"
+
+      - name: 缓存安装包与图标到仓库
+        continue-on-error: true
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -f site/download site/icon.png
+          if ! git diff --cached --quiet; then
+            git commit -m "chore: 缓存 v1.3.3 安装包与图标"
+            git push || true
+          fi
+
+      - uses: actions/configure-pages@v5
+        continue-on-error: true
+        with:
+          enablement: true
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
