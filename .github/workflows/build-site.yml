@@ -27,24 +27,12 @@ jobs:
         run: |
           set -e
           mkdir -p site/download
-          APK=site/download/huagan-app-v1.3.3.apk
+          APK=site/download/huagan-app-v1.3.4.apk
           if [ ! -s "$APK" ]; then
-            curl -fL --retry 3 --retry-delay 5 -o "$APK" "https://app.liuyingyong.cn/build/download/67a70760-f3c3-11f1-bb62-a7b51048260c"
+            curl -fL --retry 3 --retry-delay 5 -o "$APK" "https://app.liuyingyong.cn/build/download/053ae200-f43a-11f1-90c2-83a195cef1bc"
           fi
           ls -l site/download
           sha256sum "$APK"
-
-      - name: 从安装包提取图标
-        run: |
-          set -e
-          APK=site/download/huagan-app-v1.3.3.apk
-          P=$(unzip -Z1 "$APK" | grep -Ei '^res/.*/icon\.png$' | sort -r | head -1 || true)
-          if [ -z "$P" ]; then P=$(unzip -Z1 "$APK" | grep -Ei '^res/.*\.png$' | head -1); fi
-          echo "icon entry: $P"
-          TMP=$(mktemp -d)
-          unzip -o -j "$APK" "$P" -d "$TMP"
-          cp -f "$TMP/$(basename "$P")" site/icon.png
-          file site/icon.png
 
       - name: 生成下载二维码
         run: |
@@ -52,14 +40,14 @@ jobs:
           npm i qrcode@1.5.4 --no-audit --no-fund --silent
           node -e "require('qrcode').toFile('site/qrcode.png','https://jayce-gao.github.io/huagan-app/',{width:360,margin:1,color:{dark:'#1f2933',light:'#ffffff'}}).then(()=>console.log('qr ok'))"
 
-      - name: 缓存安装包与图标到仓库
+      - name: 缓存安装包到仓库
         continue-on-error: true
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -f site/download site/icon.png
+          git add -f site/download
           if ! git diff --cached --quiet; then
-            git commit -m "chore: 缓存 v1.3.3 安装包与图标"
+            git commit -m "chore: 缓存 v1.3.4 安装包"
             git push || true
           fi
 
