@@ -27,9 +27,9 @@ jobs:
         run: |
           set -e
           mkdir -p site/download
-          APK=site/download/huagan-app-v1.3.4.apk
+          APK=site/download/huagan-app-v1.3.5.apk
           if [ ! -s "$APK" ]; then
-            curl -fL --retry 3 --retry-delay 5 -o "$APK" "https://app.liuyingyong.cn/build/download/053ae200-f43a-11f1-90c2-83a195cef1bc"
+            curl -fL --retry 3 --retry-delay 5 -o "$APK" "https://app.liuyingyong.cn/build/download/1487f600-f445-11f1-8db8-b72f77a3ca94"
           fi
           ls -l site/download
           sha256sum "$APK"
@@ -47,7 +47,7 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -f site/download
           if ! git diff --cached --quiet; then
-            git commit -m "chore: 缓存 v1.3.4 安装包"
+            git commit -m "chore: 缓存 v1.3.5 安装包"
             git push || true
           fi
 
