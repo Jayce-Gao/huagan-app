@@ -27,8 +27,8 @@ jobs:
         run: |
           set -e
           curl -fL --retry 3 -o site/download/huagan-app-v1.3.6.apk \
-            "https://github.com/jayce-gao/huagan-app/releases/download/v1.3.6/huagan-app-v1.3.6-539k.apk"
-          echo "45835806874af5eebde4e6917ffd84344d422ac09bec504cf271b6649804614b  site/download/huagan-app-v1.3.6.apk" | sha256sum -c -
+            "https://github.com/jayce-gao/huagan-app/releases/download/v1.3.6/huagan-app-v1.3.6-539r.apk"
+          echo "8d8f6f7bbedb50868870ae4c0d202fda37a2657cb5203500003561a1a1679d23  site/download/huagan-app-v1.3.6.apk" | sha256sum -c -
 
       - name: 检查安装包
         run: |
